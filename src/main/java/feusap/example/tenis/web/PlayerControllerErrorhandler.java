@@ -1,6 +1,7 @@
 package feusap.example.tenis.web;
 
 import feusap.example.tenis.service.PlayerAlreadyExistsException;
+import feusap.example.tenis.service.PlayerDataRetrievalException;
 import feusap.example.tenis.service.PlayerNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.FieldError;
@@ -33,6 +34,11 @@ public class PlayerControllerErrorhandler {
     @ExceptionHandler(PlayerAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Error handlePlayerAlreadyExistsException(PlayerAlreadyExistsException ex) {
+        return new Error(ex.getMessage());
+    }
+    @ExceptionHandler(PlayerDataRetrievalException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public Error handlePlayerDataRetrievalException(PlayerDataRetrievalException ex) {
         return new Error(ex.getMessage());
     }
 }

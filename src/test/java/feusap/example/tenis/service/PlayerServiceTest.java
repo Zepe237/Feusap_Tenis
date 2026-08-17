@@ -12,6 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataRetrievalFailureException;
 
 import java.util.List;
 import java.util.Optional;
@@ -60,5 +61,16 @@ public final class PlayerServiceTest {
             playerService.getByLastName(unknownPlayer);
         });
         Assertions.assertThat(exception.getMessage()).isEqualTo("Player with last name doe could not be found.");
+    }
+    @Test
+    public void shouldFailToReturnPlayersRanking_WhenDataAccessExceptionOccurs() {
+        // Given
+        Mockito.when(playerRepository.findAll()).thenThrow(new DataRetrievalFailureException("Data access error"));
+
+        // When / Then
+        Exception exception = assertThrows(PlayerDataRetrievalException.class, () -> {
+            playerService.getAllPlayers();
+        });
+        Assertions.assertThat(exception.getMessage()).isEqualTo("Could not retrieve player data");
     }
 }
