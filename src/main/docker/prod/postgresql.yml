@@ -1,6 +1,6 @@
 services:
   dyma-postgresql:
-    image: postgres:15
+    image: postgres:18
     container_name: feusap-postgres-production
     environment:
       - POSTGRES_USER=postgres
@@ -9,7 +9,6 @@ services:
       - "5424:5432"
     volumes:
       - feusap-postgres-data:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
 
 volumes:
   dyma-postgres-data:
