@@ -1,7 +1,8 @@
 package feusap.example.tenis.web;
 
 import feusap.example.tenis.Player;
-import feusap.example.tenis.PlayerToSave;
+import feusap.example.tenis.PlayerToCreate;
+import feusap.example.tenis.PlayerToUpdate;
 import feusap.example.tenis.service.PlayerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -15,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
+
 @Tag(name = "Tennis Players API")
 @RestController
 @RequestMapping("/players")
@@ -41,60 +44,59 @@ public class PlayerController {
             @ApiResponse(responseCode = "200", description = "Player",
                     content = {@Content(mediaType = "application/json",
                             schema = @Schema(implementation = Player.class))}),
-            @ApiResponse(responseCode = "404", description = "Player with specified last name was not found.",
+            @ApiResponse(responseCode = "404", description = "Player with specified identifier was not found.",
                     content = {@Content(mediaType = "application/json",
                             schema = @Schema(implementation = Error.class))}),
             @ApiResponse(responseCode = "403", description = "This user is not authorized to perform this action.")
 
     })
-    @GetMapping("{lastName}")
-    public Player getByLastName(@PathVariable("lastName") String lastName) {
-        return playerService.getByLastName(lastName);
+    @GetMapping("{identifier}")
+    public Player getPlayer(@PathVariable("identifier") UUID identifier) {
+        return playerService.getByIdentifier(identifier);
     }
-
     @Operation(summary = "Creates a player", description = "Creates a player")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Created player",
                     content = {@Content(mediaType = "application/json",
-                            schema = @Schema(implementation = PlayerToSave.class))}),
-            @ApiResponse(responseCode = "400", description = "Player with specified last name already exists.",
+                            schema = @Schema(implementation = PlayerToCreate.class))}),
+            @ApiResponse(responseCode = "400", description = "Player already exists.",
                     content = {@Content(mediaType = "application/json",
                             schema = @Schema(implementation = Error.class))}),
             @ApiResponse(responseCode = "403", description = "This user is not authorized to perform this action.")
 
     })
     @PostMapping
-    public Player createPlayer(@RequestBody @Valid PlayerToSave playerToSave) {
-        return playerService.create(playerToSave);
+    public Player createPlayer(@RequestBody @Valid PlayerToCreate playerToCreate) {
+        return playerService.create(playerToCreate);
     }
 
     @Operation(summary = "Updates a player", description = "Updates a player")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Updated player",
                     content = {@Content(mediaType = "application/json",
-                            schema = @Schema(implementation = PlayerToSave.class))}),
-            @ApiResponse(responseCode = "404", description = "Player with specified last name was not found.",
+                            schema = @Schema(implementation = PlayerToUpdate.class))}),
+            @ApiResponse(responseCode = "404", description = "Player with specified identifier was not found.",
                     content = {@Content(mediaType = "application/json",
                             schema = @Schema(implementation = Error.class))}),
             @ApiResponse(responseCode = "403", description = "This user is not authorized to perform this action.")
 
     })
     @PutMapping
-    public Player updatePlayer(@RequestBody @Valid PlayerToSave playerToSave) {
-        return playerService.update(playerToSave);
+    public Player updatePlayer(@RequestBody @Valid PlayerToUpdate playerToUpdate) {
+        return playerService.update(playerToUpdate);
     }
 
     @Operation(summary = "Deletes a player", description = "Deletes a player")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Player has been deleted"),
-            @ApiResponse(responseCode = "404", description = "Player with specified last name was not found.",
+            @ApiResponse(responseCode = "404", description = "Player with specified identifier was not found.",
                     content = {@Content(mediaType = "application/json",
                             schema = @Schema(implementation = Error.class))}),
             @ApiResponse(responseCode = "403", description = "This user is not authorized to perform this action.")
 
     })
-    @DeleteMapping("{lastName}")
-    public void deletePlayerByLastName(@PathVariable("lastName") String lastName) {
-        playerService.delete(lastName);
+    @DeleteMapping("{identifier}")
+    public void deletePlayer(@PathVariable("identifier") UUID identifier) {
+        playerService.delete(identifier);
     }
 }

@@ -1,8 +1,10 @@
 package feusap.example.tenis.repository;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
 @Table(name = "player", schema = "public")
@@ -12,6 +14,8 @@ public class PlayerEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
+    @Column(name = "identifier", nullable = false, unique = true)
+    private UUID identifier;
 
     @Column(name = "last_name", length = 50, nullable = false)
     private String lastName;
@@ -31,18 +35,20 @@ public class PlayerEntity {
     public PlayerEntity() {
     }
 
-    public PlayerEntity(String lastName, String firstName, LocalDate birthDate, Integer points, Integer rank) {
+    public PlayerEntity(String lastName, String firstName, UUID identifier, LocalDate birthDate, Integer points, Integer rank) {
         this.lastName = lastName;
         this.firstName = firstName;
+        this.identifier = identifier;
         this.birthDate = birthDate;
         this.points = points;
         this.rank = rank;
     }
 
-    public PlayerEntity(Long id, String lastName, String firstName, LocalDate birthDate, Integer points, Integer rank) {
+    public PlayerEntity(Long id, String lastName, String firstName, UUID identifier, LocalDate birthDate, Integer points, Integer rank) {
         this.id = id;
         this.lastName = lastName;
         this.firstName = firstName;
+        this.identifier = identifier;
         this.birthDate = birthDate;
         this.points = points;
         this.rank = rank;
@@ -84,5 +90,13 @@ public class PlayerEntity {
 
     public void setRank(Integer rank) {
         this.rank = rank;
+    }
+
+    public UUID getIdentifier() {
+        return  this.identifier ;
+    }
+
+    public void setLastName(@NotBlank(message = "Last name is mandatory") String lastName) {
+        this.lastName = lastName;
     }
 }

@@ -1,6 +1,6 @@
 services:
   dyma-postgresql:
-    image: postgres:18
+    image: postgres:17
     container_name: dyma-postgres
     environment:
       - POSTGRES_USER=postgres

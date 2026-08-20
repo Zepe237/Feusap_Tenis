@@ -3,12 +3,15 @@ import feusap.example.tenis.PlayerList;
 import feusap.example.tenis.service.PlayerNotFoundException;
 import feusap.example.tenis.service.PlayerService;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+
+import java.util.UUID;
 
 import static org.mockito.Mockito.when;
 
@@ -43,11 +46,11 @@ public class PlayerControllerTest {
     @Test
     public void shouldRetrievePlayer() {
         // Given
-        String playerToRetrieve = "nadal";
-        when(playerService.getByLastName(playerToRetrieve)).thenReturn(PlayerList.RAFAEL_NADAL);
+        UUID playerToRetrieve = UUID.fromString("b466c6f7-52c6-4f25-b00d-c562be41311e");
+        Mockito.when(playerService.getByIdentifier(playerToRetrieve)).thenReturn(PlayerList.RAFAEL_NADAL);
 
         // When
-        var response = mockMvc.get().uri("/players/nadal")
+        var response = mockMvc.get().uri("/players/b466c6f7-52c6-4f25-b00d-c562be41311e")
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange();
 
@@ -60,16 +63,16 @@ public class PlayerControllerTest {
     @Test
     public void shouldReturn404NotFound_WhenPlayerDoesNotExist() {
         // Given
-        String playerToRetrieve = "doe";
-        when(playerService.getByLastName(playerToRetrieve)).thenThrow(new PlayerNotFoundException(playerToRetrieve));
+        UUID playerToRetrieve = UUID.fromString("aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb");
+        Mockito.when(playerService.getByIdentifier(playerToRetrieve)).thenThrow(new PlayerNotFoundException(playerToRetrieve));
 
         // When
-        var response = mockMvc.get().uri("/players/doe")
+        var response = mockMvc.get().uri("/players/aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb")
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange();
 
         // Then
         var json = response.assertThat().hasStatus(HttpStatus.NOT_FOUND).bodyJson();
-        json.extractingPath("$.errorDetails").isEqualTo("Player with last name doe could not be found.");
+        json.extractingPath("$.errorDetails").isEqualTo("Player with identifier aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb could not be found.");
     }
 }

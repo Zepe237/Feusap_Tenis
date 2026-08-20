@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -27,6 +28,7 @@ public class PlayerService {
         try {
             return playerRepository.findAll().stream()
                     .map(player -> new Player(
+                            player.getIdentifier(),
                             player.getFirstName(),
                             player.getLastName(),
                             player.getBirthDate(),
@@ -40,40 +42,45 @@ public class PlayerService {
         }
     }
 
-    public Player getByLastName(String lastName) {
-        log.info("Invoking getByLastName with lastName={}", lastName);
+    public Player getByIdentifier(UUID identifier) {
+        log.info("Invoking getByIdentifier with identifier={}", identifier);
         try {
-            Optional<PlayerEntity> player = playerRepository.findOneByLastNameIgnoreCase(lastName);
+            Optional<PlayerEntity> player = playerRepository.findOneByIdentifier(identifier);
             if (player.isEmpty()) {
-                log.warn("Could not find player with lastName={}", lastName);
-                throw new PlayerNotFoundException(lastName);
+                log.warn("Could not find player with identifier={}", identifier);
+                throw new PlayerNotFoundException(identifier);
             }
             return new Player(
+                    player.get().getIdentifier(),
                     player.get().getFirstName(),
                     player.get().getLastName(),
                     player.get().getBirthDate(),
                     new Rank(player.get().getRank(), player.get().getPoints())
             );
         } catch (DataAccessException e) {
-            log.error("Could not find player with lastName={}", lastName, e);
+            log.error("Could not find player with identifier={}", identifier, e);
             throw new PlayerDataRetrievalException(e);
         }
     }
 
-    public Player create(PlayerToSave playerToSave) {
-        log.info("Invoking create with playerToSave={}", playerToSave);
+    public Player create(PlayerToCreate playerToCreate) {
+        log.info("Invoking create with playerToCreate={}", playerToCreate);
+
         try {
-            Optional<PlayerEntity> player = playerRepository.findOneByLastNameIgnoreCase(playerToSave.lastName());
+            Optional<PlayerEntity> player = playerRepository.findOneByFirstNameIgnoreCaseAndLastNameIgnoreCaseAndBirthDate(
+                    playerToCreate.firstName(), playerToCreate.lastName(), playerToCreate.birthDate());
             if (player.isPresent()) {
-                log.warn("Player to create with lastName={} already exists", playerToSave.lastName());
-                throw new PlayerAlreadyExistsException(playerToSave.lastName());
+                log.warn("Player to create with firstName={} lastName={} and birthDate={} already exists",
+                        playerToCreate.firstName(), playerToCreate.lastName(), playerToCreate.birthDate());
+                throw new PlayerAlreadyExistsException(playerToCreate.firstName(), playerToCreate.lastName(), playerToCreate.birthDate());
             }
 
             PlayerEntity playerToRegister = new PlayerEntity(
-                    playerToSave.lastName(),
-                    playerToSave.firstName(),
-                    playerToSave.birthDate(),
-                    playerToSave.points(),
+                    playerToCreate.lastName(),
+                    playerToCreate.firstName(),
+                    UUID.randomUUID(),
+                    playerToCreate.birthDate(),
+                    playerToCreate.points(),
                     999999999);
 
             PlayerEntity registeredPlayer = playerRepository.save(playerToRegister);
@@ -82,45 +89,53 @@ public class PlayerService {
             List<PlayerEntity> newRanking = rankingCalculator.getNewPlayersRanking();
             playerRepository.saveAll(newRanking);
 
-            return getByLastName(registeredPlayer.getLastName());
+            return this.getByIdentifier(registeredPlayer.getIdentifier());
         } catch (DataAccessException e) {
-            log.error("Could not create player={}", playerToSave, e);
+            log.error("Could not create player={}", playerToCreate, e);
             throw new PlayerDataRetrievalException(e);
         }
     }
 
-    public Player update(PlayerToSave playerToSave) {
-        log.info("Invoking update with playerToSave={}", playerToSave);
+    public Player update(PlayerToUpdate playerToUpdate) {
+        log.info("Invoking update with playerToUpdate={}", playerToUpdate);
         try {
-            Optional<PlayerEntity> playerToUpdate = playerRepository.findOneByLastNameIgnoreCase(playerToSave.lastName());
-            if (playerToUpdate.isEmpty()) {
-                log.warn("Could not find player to update with lastName={}", playerToSave.lastName());
-                throw new PlayerNotFoundException(playerToSave.lastName());
+            Optional<PlayerEntity> existingPlayer = playerRepository.findOneByIdentifier(playerToUpdate.identifier());
+            if (existingPlayer.isEmpty()) {
+                log.warn("Could not find player to update with identifier={}", playerToUpdate.identifier());
+                throw new PlayerNotFoundException(playerToUpdate.identifier());
+            }
+            Optional<PlayerEntity> potentiallyDuplicatedPlayer = playerRepository.findOneByFirstNameIgnoreCaseAndLastNameIgnoreCaseAndBirthDate(
+                    playerToUpdate.firstName(), playerToUpdate.lastName(), playerToUpdate.birthDate());
+            if (potentiallyDuplicatedPlayer.isPresent() && !potentiallyDuplicatedPlayer.get().getIdentifier().equals(playerToUpdate.identifier())) {
+                log.warn("Player to update with firstName={} lastName={} and birthDate={} already exists",
+                        playerToUpdate.firstName(), playerToUpdate.lastName(), playerToUpdate.birthDate());
+                throw new PlayerAlreadyExistsException(playerToUpdate.firstName(), playerToUpdate.lastName(), playerToUpdate.birthDate());
             }
 
-            playerToUpdate.get().setFirstName(playerToSave.firstName());
-            playerToUpdate.get().setBirthDate(playerToSave.birthDate());
-            playerToUpdate.get().setPoints(playerToSave.points());
-            PlayerEntity updatedPlayer = playerRepository.save(playerToUpdate.get());
+            existingPlayer.get().setFirstName(playerToUpdate.firstName());
+            existingPlayer.get().setLastName(playerToUpdate.lastName());
+            existingPlayer.get().setBirthDate(playerToUpdate.birthDate());
+            existingPlayer.get().setPoints(playerToUpdate.points());
+            PlayerEntity updatedPlayer = playerRepository.save(existingPlayer.get());
 
             RankingCalculator rankingCalculator = new RankingCalculator(playerRepository.findAll());
             List<PlayerEntity> newRanking = rankingCalculator.getNewPlayersRanking();
             playerRepository.saveAll(newRanking);
 
-            return getByLastName(updatedPlayer.getLastName());
+            return this.getByIdentifier(updatedPlayer.getIdentifier());
         } catch (DataAccessException e) {
-            log.error("Could not update player={}", playerToSave, e);
+            log.error("Could not update player={}", playerToUpdate, e);
             throw new PlayerDataRetrievalException(e);
         }
     }
 
-    public void delete(String lastName) {
-        log.info("Invoking delete with lastName={}", lastName);
+    public void delete(UUID identifier) {
+        log.info("Invoking delete with identifier={}", identifier);
         try {
-            Optional<PlayerEntity> playerDelete = playerRepository.findOneByLastNameIgnoreCase(lastName);
+            Optional<PlayerEntity> playerDelete = playerRepository.findOneByIdentifier(identifier);
             if (playerDelete.isEmpty()) {
-                log.warn("Could not find player to delete with lastName={}", lastName);
-                throw new PlayerNotFoundException(lastName);
+                log.warn("Could not find player to delete with identifier={}", identifier);
+                throw new PlayerNotFoundException(identifier);
             }
 
             playerRepository.delete(playerDelete.get());
@@ -130,12 +145,12 @@ public class PlayerService {
             playerRepository.saveAll(newRanking);
 
         } catch (DataAccessException e) {
-            log.error("Could not delete player with lastName={}", lastName, e);
+            log.error("Could not delete player with identifier={}", identifier, e);
             throw new PlayerDataRetrievalException(e);
         }
     }
 
-    private Player getPlayerNewRanking(List<Player> existingPlayers, PlayerToSave playerToSave) {
+    private Player getPlayerNewRanking(List<Player> existingPlayers, PlayerToCreate playerToSave) {
         return null ;
     }
 }

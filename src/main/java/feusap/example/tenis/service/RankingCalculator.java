@@ -1,9 +1,5 @@
 package feusap.example.tenis.service;
 
-import feusap.example.tenis.Player;
-import feusap.example.tenis.PlayerList;
-import feusap.example.tenis.PlayerToSave;
-import feusap.example.tenis.Rank;
 import feusap.example.tenis.repository.PlayerEntity;
 
 import java.util.ArrayList;
