@@ -55,7 +55,7 @@ public class TournamentControllerEndToEndTest {
         );
 
         // Then
-        Assertions.assertThat(tournamentResponseEntity.getBody().name()).isEqualTo("Madrid Master 1000");
+        Assertions.assertThat(tournamentResponseEntity.getBody().info().name()).isEqualTo("Madrid Master 1000");
     }
 
     @Test
@@ -102,7 +102,7 @@ public class TournamentControllerEndToEndTest {
         );
 
         // Then
-        Assertions.assertThat(tournamentResponseEntity.getBody().name()).isEqualTo("Roland Garros");
+        Assertions.assertThat(tournamentResponseEntity.getBody().info().name()).isEqualTo("Roland Garros");
     }
 
     @Test

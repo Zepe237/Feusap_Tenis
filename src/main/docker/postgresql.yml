@@ -1,3 +1,5 @@
+name: dyma-tennis
+
 services:
   dyma-postgresql:
     image: postgres:17

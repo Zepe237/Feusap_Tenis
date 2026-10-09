@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.time.Month;
 import java.util.List;
 import java.util.UUID;
+
 @ActiveProfiles("test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
@@ -36,8 +37,6 @@ public class PlayerControllerEndToEndTest {
         flyway.clean();
         flyway.migrate();
     }
-
-// ...
 
     @Test
     public void shouldCreatePlayer() {
@@ -57,8 +56,8 @@ public class PlayerControllerEndToEndTest {
         );
 
         // Then
-        Assertions.assertThat(playerResponseEntity.getBody().lastName()).isEqualTo("Alcaraz");
-        Assertions.assertThat(playerResponseEntity.getBody().rank().position()).isEqualTo(2);
+        Assertions.assertThat(playerResponseEntity.getBody().info().lastName()).isEqualTo("Alcaraz");
+        Assertions.assertThat(playerResponseEntity.getBody().info().rank().position()).isEqualTo(2);
     }
 
     @Test
@@ -81,6 +80,7 @@ public class PlayerControllerEndToEndTest {
         // Then
         Assertions.assertThat(playerResponseEntity.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
+
     @Test
     public void shouldUpdatePlayerRanking() {
         // Given
@@ -102,8 +102,8 @@ public class PlayerControllerEndToEndTest {
         );
 
         // Then
-        Assertions.assertThat(playerResponseEntity.getBody().lastName()).isEqualTo("NadalTest");
-        Assertions.assertThat(playerResponseEntity.getBody().rank().position()).isEqualTo(3);
+        Assertions.assertThat(playerResponseEntity.getBody().info().lastName()).isEqualTo("NadalTest");
+        Assertions.assertThat(playerResponseEntity.getBody().info().rank().position()).isEqualTo(3);
     }
 
     @Test
@@ -115,12 +115,13 @@ public class PlayerControllerEndToEndTest {
                 "/players",
                 HttpMethod.GET,
                 null,
-                new ParameterizedTypeReference<List<Player>>() { }
+                new ParameterizedTypeReference<List<Player>>() {
+                }
         );
 
         // Then
         Assertions.assertThat(allPlayersResponseEntity.getBody())
-                .extracting("lastName", "rank.position")
+                .extracting("info.lastName", "info.rank.position")
                 .containsExactly(
                         Tuple.tuple("NadalTest", 1),
                         Tuple.tuple("FedererTest", 2)

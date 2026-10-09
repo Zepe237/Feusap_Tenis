@@ -48,6 +48,6 @@ public class TournamentServiceTest {
         Tournament retrievedTournament = tournamentService.getByIdentifier(tournamentToRetrieve);
 
         // Then
-        Assertions.assertThat(retrievedTournament.name()).isEqualTo("French Open");
+        Assertions.assertThat(retrievedTournament.info().name()).isEqualTo("French Open");
     }
 }

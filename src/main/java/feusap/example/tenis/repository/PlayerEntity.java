@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -32,7 +35,33 @@ public class PlayerEntity {
     @Column(name = "rank", nullable = false)
     private Integer rank;
 
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "player_tournament",
+            joinColumns = {@JoinColumn(name = "player_id", referencedColumnName = "id")},
+            inverseJoinColumns = {@JoinColumn(name = "tournament_id", referencedColumnName = "id")}
+    )
+    private Set<TournamentEntity> tournaments = new HashSet<>();
+
     public PlayerEntity() {
+    }
+    public void addTournament(TournamentEntity tournament) {
+        this.tournaments.add(tournament);
+    }
+
+    public Set<TournamentEntity> getTournaments() {
+        return tournaments;
+    }
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        PlayerEntity that = (PlayerEntity) o;
+        return Objects.equals(id, that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
     }
 
     public PlayerEntity(String lastName, String firstName, UUID identifier, LocalDate birthDate, Integer points, Integer rank) {

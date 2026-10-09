@@ -2,10 +2,12 @@ package feusap.example.tenis.service;
 
 import data.PlayerEntityList;
 import feusap.example.tenis.Player;
+import feusap.example.tenis.PlayerMapper;
 import feusap.example.tenis.repository.PlayerRepository;
 import feusap.example.tenis.service.PlayerNotFoundException;
 import feusap.example.tenis.service.PlayerService;
 import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -20,22 +22,45 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+
 @ExtendWith(MockitoExtension.class)
-public final class PlayerServiceTest {
+public class PlayerServiceTest {
+
     @Mock
     private PlayerRepository playerRepository;
-    @InjectMocks
+
+    private PlayerMapper playerMapper = new PlayerMapper();
+
     private PlayerService playerService;
+
+    @BeforeEach
+    void setUp() {
+        playerService = new PlayerService(playerRepository, playerMapper);
+    }
+
     @Test
-    public void shouldReturnPlayersRanking(){
-        //Given
+    public void shouldReturnPlayersRanking() {
+        // Given
         Mockito.when(playerRepository.findAll()).thenReturn(PlayerEntityList.ALL);
-        //When
+
+        // When
         List<Player> allPlayers = playerService.getAllPlayers();
-        //Then
+
+        // Then
         Assertions.assertThat(allPlayers)
-                .extracting("lastName")
+                .extracting("info.lastName")
                 .containsExactly("Nadal", "Djokovic", "Federer", "Murray");
+    }
+
+    @Test
+    public void shouldFailToReturnPlayersRanking_WhenDataAccessExceptionOccurs() {
+        // Given
+        Mockito.when(playerRepository.findAll()).thenThrow(new DataRetrievalFailureException("Data access error"));
+
+        // When / Then
+        Assertions.assertThatThrownBy(() -> playerService.getAllPlayers())
+                .isInstanceOf(PlayerDataRetrievalException.class)
+                .hasMessage("Could not retrieve player data");
     }
 
     @Test
@@ -48,7 +73,7 @@ public final class PlayerServiceTest {
         Player retrievedPlayer = playerService.getByIdentifier(playerToRetrieve);
 
         // Then
-        Assertions.assertThat(retrievedPlayer.lastName()).isEqualTo("Nadal");
+        Assertions.assertThat(retrievedPlayer.info().lastName()).isEqualTo("Nadal");
     }
 
     @Test
@@ -61,16 +86,5 @@ public final class PlayerServiceTest {
         Assertions.assertThatThrownBy(() -> playerService.getByIdentifier(unknownPlayer))
                 .isInstanceOf(PlayerNotFoundException.class)
                 .hasMessage("Player with identifier aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb could not be found.");
-    }
-    @Test
-    public void shouldFailToReturnPlayersRanking_WhenDataAccessExceptionOccurs() {
-        // Given
-        Mockito.when(playerRepository.findAll()).thenThrow(new DataRetrievalFailureException("Data access error"));
-
-        // When / Then
-        Exception exception = assertThrows(PlayerDataRetrievalException.class, () -> {
-            playerService.getAllPlayers();
-        });
-        Assertions.assertThat(exception.getMessage()).isEqualTo("Could not retrieve player data");
     }
 }
