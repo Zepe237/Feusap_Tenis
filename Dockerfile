@@ -6,5 +6,5 @@ RUN mvn -f pom.xml -Pprod clean package
 FROM eclipse-temurin:25-jre as run
 RUN useradd feusap
 USER feusap
-COPY --from=build /target/feusap-tennis.jar app.jar
+COPY --from=build /target/dyma-tennis.jar app.jar
 ENTRYPOINT ["java","-jar","/app.jar"]
